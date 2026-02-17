@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI News Aggregator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+          rel="stylesheet">
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.3);
+        }
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #00d4ff !important;
+        }
+        .search-bar-wrapper {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 15px 0;
+        }
+        .search-input {
+            border-radius: 25px 0 0 25px;
+            border: none;
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            outline: none;
+            box-shadow: none !important;
+        }
+        .search-btn {
+            border-radius: 0 25px 25px 0;
+            background: #00d4ff;
+            border: none;
+            color: #1a1a2e;
+            font-weight: 700;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+        }
+        .search-btn:hover {
+            background: #00b8d9;
+            color: white;
+        }
+        .clear-search {
+            font-size: 0.82rem;
+            color: #aaa;
+            text-decoration: none;
+            margin-left: 10px;
+        }
+        .clear-search:hover { color: white; }
+
+        .category-filters {
+            background: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .filter-btn {
+            border-radius: 25px;
+            padding: 8px 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            margin: 0 5px;
+            text-decoration: none;
+        }
+        .filter-btn.all { background: #6c757d; color: white; }
+        .filter-btn.all.active,
+        .filter-btn.all:hover {
+            background: #495057; color: white;
+        }
+        .filter-btn.technology {
+            background: #e3f2fd; color: #1565c0;
+            border-color: #1565c0;
+        }
+        .filter-btn.technology.active,
+        .filter-btn.technology:hover {
+            background: #1565c0; color: white;
+        }
+        .filter-btn.world {
+            background: #e8f5e9; color: #2e7d32;
+            border-color: #2e7d32;
+        }
+        .filter-btn.world.active,
+        .filter-btn.world:hover {
+            background: #2e7d32; color: white;
+        }
+        .filter-btn.business {
+            background: #fff3e0; color: #e65100;
+            border-color: #e65100;
+        }
+        .filter-btn.business.active,
+        .filter-btn.business:hover {
+            background: #e65100; color: white;
+        }
+        .article-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        .article-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        .article-card.technology { border-left-color: #1565c0; }
+        .article-card.world      { border-left-color: #2e7d32; }
+        .article-card.business   { border-left-color: #e65100; }
+        .article-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .article-title a {
+            color: inherit; text-decoration: none;
+        }
+        .article-title a:hover { color: #00d4ff; }
+        .article-meta {
+            font-size: 0.78rem;
+            color: #888;
+            margin-bottom: 10px;
+        }
+        .category-badge {
+            font-size: 0.72rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-technology { background: #e3f2fd; color: #1565c0; }
+        .badge-world      { background: #e8f5e9; color: #2e7d32; }
+        .badge-business   { background: #fff3e0; color: #e65100; }
+        .ai-summary {
+            background: linear-gradient(135deg, #f8f9ff, #e8f4fd);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-top: 10px;
+            font-size: 0.88rem;
+            color: #444;
+            border-left: 3px solid #00d4ff;
+        }
+        .ai-summary-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #00d4ff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        .read-more-btn {
+            font-size: 0.8rem;
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-top: 10px;
+        }
+        .stats-bar {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            padding: 12px 0;
+        }
+        .stat-item { text-align: center; }
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #00d4ff;
+        }
+        .stat-label { font-size: 0.75rem; color: #aaa; }
+        .live-dot {
+            width: 8px; height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.5s infinite;
+            margin-right: 5px;
+        }
+        @keyframes pulse {
+            0%   { opacity: 1; transform: scale(1); }
+            50%  { opacity: 0.5; transform: scale(1.3); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .search-results-info {
+            background: #fff3cd;
+            border-radius: 8px;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            font-size: 0.88rem;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+        /* Highlight search keyword in results */
+        .highlight {
+            background: #fff176;
+            border-radius: 3px;
+            padding: 0 2px;
+            font-weight: 600;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-dark">
+    <div class="container">
+        <span class="navbar-brand">
+            <i class="fas fa-robot me-2"></i>AI News Aggregator
+        </span>
+        <span class="text-white-50 small">
+            <span class="live-dot"></span> Live Feed
+        </span>
+    </div>
+</nav>
+
+<!-- Search Bar -->
+<!-- Search Bar -->
+<div class="search-bar-wrapper">
+    <div class="container">
+        <div class="col-lg-8 mx-auto">
+            <form th:action="@{/}" method="get">
+                <!-- Preserve category filter during search -->
+                <input type="hidden"
+                       name="category"
+                       th:value="${selectedCategory != 'all'
+                                  ? selectedCategory : ''}">
+                <div class="input-group">
+                    <input type="text"
+                           name="search"
+                           class="form-control search-input"
+                           placeholder="🔍 Search news by keyword..."
+                           th:value="*{searchQuery}"
+                           autocomplete="off">
+                    <button class="search-btn" type="submit">
+                        <i class="fas fa-search me-1"></i>Search
+                    </button>
+                </div>
+                <div class="text-center mt-2"
+                     th:if="${isSearching}">
+                    <a th:href="@{/(category=${selectedCategory != 'all'
+                                             ? selectedCategory : null})}"
+                       class="clear-search">
+                        <i class="fas fa-times-circle me-1"></i>
+                        Clear search
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Bar -->
+<div class="stats-bar">
+    <div class="container">
+        <div class="row">
+            <div class="col-4 stat-item">
+                <div class="stat-number" id="articleCount"
+                     th:text="${totalCount}">0</div>
+                <div class="stat-label"
+                     th:text="${isSearching}
+                               ? 'Results Found'
+                               : 'Articles'">Articles</div>
+            </div>
+            <div class="col-4 stat-item">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Categories</div>
+            </div>
+            <div class="col-4 stat-item">
+                <div class="stat-number">AI</div>
+                <div class="stat-label">Summaries</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Filters -->
+<!-- Category Filters -->
+<div class="category-filters">
+    <div class="container text-center">
+
+        <!-- All News -->
+        <a th:href="@{/(search=${searchQuery != '' ? searchQuery : null})}"
+           th:classappend="${selectedCategory == 'all'} ? 'active'"
+           class="filter-btn all">
+            <i class="fas fa-globe me-1"></i>All News
+        </a>
+
+        <!-- Technology -->
+        <a th:href="@{/(category='technology',
+                       search=${searchQuery != '' ? searchQuery : null})}"
+           th:classappend="${selectedCategory == 'technology'} ? 'active'"
+           class="filter-btn technology">
+            <i class="fas fa-microchip me-1"></i>Technology
+        </a>
+
+        <!-- World -->
+        <a th:href="@{/(category='world',
+                       search=${searchQuery != '' ? searchQuery : null})}"
+           th:classappend="${selectedCategory == 'world'} ? 'active'"
+           class="filter-btn world">
+            <i class="fas fa-earth-americas me-1"></i>World
+        </a>
+
+        <!-- Business -->
+        <a th:href="@{/(category='business',
+                       search=${searchQuery != '' ? searchQuery : null})}"
+           th:classappend="${selectedCategory == 'business'} ? 'active'"
+           class="filter-btn business">
+            <i class="fas fa-chart-line me-1"></i>Business
+        </a>
+
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto" id="articles-container">
+
+            <!-- Search Results Info Banner -->
+            <div class="search-results-info"
+                 th:if="${isSearching}">
+                <i class="fas fa-search me-2"></i>
+                Showing <strong th:text="${totalCount}">0</strong>
+                results for
+                <strong th:text="'&quot;' + ${searchQuery} + '&quot;'">
+                    keyword
+                </strong>
+                <span th:if="${selectedCategory != 'all'}">
+                    in <strong th:text="${selectedCategory}">
+                        category
+                    </strong>
+                </span>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${#lists.isEmpty(articles)}"
+                 class="empty-state">
+                <i class="fas fa-search fa-3x mb-3"
+                   style="color:#ddd"></i>
+                <h5 th:if="${isSearching}">
+                    No results found for
+                    "<span th:text="${searchQuery}"></span>"
+                </h5>
+                <h5 th:unless="${isSearching}">
+                    No articles yet
+                </h5>
+                <p th:if="${isSearching}">
+                    Try a different keyword or
+                    <a href="/">clear the search</a>
+                </p>
+                <p th:unless="${isSearching}">
+                    Articles will appear here once fetched
+                </p>
+            </div>
+
+            <!-- Article Cards -->
+            <div th:each="article : ${articles}"
+                 th:classappend="${article.category}"
+                 class="article-card">
+
+                <div class="article-meta">
+                    <span th:classappend="'badge-' + ${article.category}"
+                          class="category-badge me-2"
+                          th:text="${article.category}">
+                        category
+                    </span>
+                    <i class="fas fa-rss me-1"></i>
+                    <span th:text="${article.source}">Source</span>
+                    <span class="mx-2">•</span>
+                    <i class="fas fa-clock me-1"></i>
+                    <span th:text="${#temporals.format(
+                                    article.publishedAt,
+                                    'MMM dd, yyyy HH:mm')}">
+                        date
+                    </span>
+                </div>
+
+                <div class="article-title">
+                    <a th:href="${article.url}"
+                       target="_blank"
+                       th:text="${article.title}">
+                        Article Title
+                    </a>
+                </div>
+
+                <div class="ai-summary"
+                     th:if="${article.summary != null}">
+                    <div class="ai-summary-label">
+                        <i class="fas fa-robot me-1"></i>AI Summary
+                    </div>
+                    <span th:text="${article.summary}">Summary</span>
+                </div>
+
+                <a th:href="${article.url}"
+                   target="_blank"
+                   class="btn btn-outline-primary read-more-btn">
+                    <i class="fas fa-external-link-alt me-1"></i>
+                    Read Full Article
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="text-center py-4 mt-4"
+        style="color:#aaa; font-size:0.8rem;">
+    <i class="fas fa-robot me-1"></i>
+    AI News Aggregator — Powered by Spring Boot & Claude AI
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script th:inline="javascript">
+    const isSearching = [[${isSearching}]];
+
+    // Only connect SSE when NOT searching
+    if (!isSearching) {
+        const eventSource = new EventSource('/api/news-stream');
+
+        eventSource.addEventListener('new-article', function(e) {
+            const article = JSON.parse(e.data);
+            addArticleCard(article);
+            flashLiveIndicator();
+            updateCount();
+        });
+
+        eventSource.addEventListener('heartbeat', function(e) {
+            console.log('💓 Heartbeat - connection alive');
+        });
+
+        eventSource.onerror = function(e) {
+            console.log('SSE connection error - will retry');
+        };
+    }
+
+    function addArticleCard(article) {
+        const container = document.getElementById('articles-container');
+        const colors = {
+            'technology': '#1565c0',
+            'world': '#2e7d32',
+            'business': '#e65100'
+        };
+        const badgeColors = {
+            'technology': 'badge-technology',
+            'world': 'badge-world',
+            'business': 'badge-business'
+        };
+        const card = document.createElement('div');
+        card.className = `article-card ${article.category}`;
+        card.style.animation = 'slideIn 0.5s ease';
+        card.innerHTML = `
+            <div class="article-meta">
+                <span class="category-badge
+                      ${badgeColors[article.category]} me-2">
+                    ${article.category}
+                </span>
+                <i class="fas fa-rss me-1"></i>
+                <span>${article.source || ''}</span>
+                <span class="mx-2">•</span>
+                <i class="fas fa-clock me-1"></i>
+                <span>${article.publishedAt || 'Just now'}</span>
+                <span class="ms-2 badge bg-success"
+                      style="font-size:0.65rem">🆕 NEW</span>
+            </div>
+            <div class="article-title">
+                <a href="${article.url}" target="_blank">
+                    ${article.title}
+                </a>
+            </div>
+            <div class="ai-summary">
+                <div class="ai-summary-label">
+                    <i class="fas fa-robot me-1"></i>AI Summary
+                </div>
+                <span>${article.summary || ''}</span>
+            </div>
+            <a href="${article.url}" target="_blank"
+               class="btn btn-outline-primary read-more-btn">
+                <i class="fas fa-external-link-alt me-1"></i>
+                Read Full Article
+            </a>
+        `;
+        container.insertBefore(card, container.firstChild);
+    }
+
+    function flashLiveIndicator() {
+        const dot = document.querySelector('.live-dot');
+        dot.style.background = '#ff6b6b';
+        setTimeout(() => { dot.style.background = '#00ff88'; }, 1000);
+    }
+
+    function updateCount() {
+        const countEl = document.getElementById('articleCount');
+        if (countEl) {
+            countEl.textContent = parseInt(countEl.textContent) + 1;
+        }
+    }
+</script>
+
+</body>
+</html>
